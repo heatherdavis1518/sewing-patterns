@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stitch & Sew — Sewing Patterns for Every Size</title>
+  <meta name="description" content="Free sewing patterns from infant to adult. Browse ready-made patterns or build your own custom design." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══ NAVIGATION ═══ -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-logo" onclick="navigateTo('home')">
+        <span>&#9986;</span> Stitch &amp; Sew
+      </div>
+      <button class="nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#" onclick="navigateTo('home'); return false;" class="active" data-page="home">Home</a></li>
+        <li>
+          <button onclick="toggleDropdown(this)" data-page="patterns">
+            Patterns <span style="font-size:0.7rem">&#9660;</span>
+          </button>
+          <div class="dropdown-menu" id="patternsDropdown">
+            <a href="#" onclick="navigateTo('patterns'); return false;">Browse All Patterns</a>
+            <a href="#" onclick="navigateTo('builder'); return false;">Build Your Own</a>
+            <a href="#" onclick="navigateTo('measurements'); return false;">Size Charts</a>
+          </div>
+        </li>
+        <li><a href="#" onclick="navigateTo('builder'); return false;" data-page="builder">Build Your Own</a></li>
+        <li><a href="#" onclick="navigateTo('measurements'); return false;" data-page="measurements">Size Charts</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PAGE: HOME                          -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="page active" id="page-home">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Patterns Made for Every Body</h1>
+      <p>From your littlest ones to grown-ups — find beautifully crafted sewing patterns or design your very own, stitch by stitch.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="navigateTo('patterns')">Browse Patterns</button>
+        <button class="btn btn-secondary btn-lg" onclick="navigateTo('builder')">Build Your Own</button>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Everything You Need to Start Sewing</h2>
+          <p>Thoughtfully designed tools for sewists of every level</p>
+        </div>
+        <div class="card-grid">
+          <div class="card" onclick="navigateTo('patterns')" style="cursor:pointer">
+            <div class="card-icon">&#128085;</div>
+            <h3>Pattern Library</h3>
+            <p>Tops, bottoms, and dresses from infant through adult. Filter by size, gender, and fabric type to find your perfect project.</p>
+          </div>
+          <div class="card" onclick="navigateTo('builder')" style="cursor:pointer">
+            <div class="card-icon">&#9986;</div>
+            <h3>Custom Pattern Builder</h3>
+            <p>Mix and match necklines, sleeves, closures, and embellishments to create a pattern that's completely yours.</p>
+          </div>
+          <div class="card" onclick="navigateTo('measurements')" style="cursor:pointer">
+            <div class="card-icon">&#128207;</div>
+            <h3>Size Charts &amp; Measurements</h3>
+            <p>Comprehensive body and pattern-cutting measurements for every size — with seam allowance already built in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Size Range Highlights -->
+    <section class="section" style="background: var(--warm-white)">
+      <div class="container">
+        <div class="section-header">
+          <h2>Sizes for Everyone</h2>
+          <p>Preemie through 3XL — nobody left out</p>
+        </div>
+        <div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))">
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#128118;</div>
+            <h4>Infant</h4>
+            <p style="font-size:0.88rem; color:#999">Preemie – 24M</p>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#128103;</div>
+            <h4>Toddler</h4>
+            <p style="font-size:0.88rem; color:#999">2T – 5T</p>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#128102;</div>
+            <h4>Kids</h4>
+            <p style="font-size:0.88rem; color:#999">4 – 6X / 4 – 7</p>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#129489;</div>
+            <h4>Youth</h4>
+            <p style="font-size:0.88rem; color:#999">7 – 20</p>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#128105;</div>
+            <h4>Women</h4>
+            <p style="font-size:0.88rem; color:#999">XS – 3XL</p>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:2.5rem; margin-bottom:0.5rem">&#128104;</div>
+            <h4>Men</h4>
+            <p style="font-size:0.88rem; color:#999">XS – 3XL</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PAGE: PATTERNS (Browse)             -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="page" id="page-patterns">
+    <section class="section">
+      <div class="container">
+
+        <div class="section-header">
+          <h2>Sewing Pattern Library</h2>
+          <p>Choose your size, then explore tops and bottoms you can make</p>
+        </div>
+
+        <!-- Step 1: Gender -->
+        <div class="selector-section">
+          <h3><span class="step-number">1</span> Who are you sewing for?</h3>
+          <div class="option-grid" id="genderSelect">
+            <button class="option-btn" onclick="selectGender('female')">&#128105; Girls / Women</button>
+            <button class="option-btn" onclick="selectGender('male')">&#128104; Boys / Men</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Age Group -->
+        <div class="selector-section" id="ageGroupSection" style="display:none">
+          <h3><span class="step-number">2</span> Select age group</h3>
+          <div class="option-grid" id="ageGroupSelect"></div>
+        </div>
+
+        <!-- Step 3: Size -->
+        <div class="selector-section" id="sizeSection" style="display:none">
+          <h3><span class="step-number">3</span> Select size</h3>
+          <div class="option-grid" id="sizeSelect"></div>
+        </div>
+
+        <!-- Results: Fabric Filter + Pattern Cards -->
+        <div id="catalogResults" style="display:none">
+          <hr class="stitch-divider" />
+
+          <!-- Tabs: Tops / Bottoms -->
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchCatalogTab('tops', this)">Tops</button>
+            <button class="tab-btn" onclick="switchCatalogTab('bottoms', this)">Bottoms</button>
+          </div>
+
+          <!-- Fabric filter -->
+          <div class="filter-bar" id="fabricFilter">
+            <span class="filter-label">Filter by fabric:</span>
+            <!-- chips populated by JS -->
+          </div>
+
+          <!-- Pattern grid -->
+          <div class="card-grid" id="patternGrid"></div>
+
+          <!-- CTA: Build Your Own -->
+          <div class="cta-banner">
+            <h2>Don't see exactly what you want?</h2>
+            <p>Design your own pattern from scratch — pick your neckline, sleeves, closures, and finishing touches.</p>
+            <button class="btn btn-primary btn-lg" onclick="navigateTo('builder')" style="background:var(--gold); border-color:var(--gold)">
+              &#9986; Build Your Own Pattern
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PAGE: BUILD YOUR OWN                -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="page" id="page-builder">
+    <section class="section">
+      <div class="container">
+
+        <div class="section-header">
+          <h2>Build Your Own Pattern</h2>
+          <p>Piece together your dream garment — every detail is up to you</p>
+        </div>
+
+        <div class="builder-layout">
+
+          <!-- Left: Options -->
+          <div class="builder-options">
+
+            <!-- Size Selection for Builder -->
+            <div class="builder-group">
+              <h4>&#128207; Your Size</h4>
+              <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem">
+                <select id="builderGender" class="option-btn" onchange="updateBuilderSizes()" style="cursor:pointer">
+                  <option value="">Gender...</option>
+                  <option value="female">Girls / Women</option>
+                  <option value="male">Boys / Men</option>
+                </select>
+                <select id="builderAgeGroup" class="option-btn" onchange="updateBuilderSizeList()" style="cursor:pointer">
+                  <option value="">Age Group...</option>
+                </select>
+                <select id="builderSize" class="option-btn" onchange="updateBuilderPreview()" style="cursor:pointer">
+                  <option value="">Size...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Garment Type -->
+            <div class="builder-group">
+              <h4>&#128085; Garment Type</h4>
+              <div class="option-grid" id="builderGarmentType">
+                <button class="option-btn" onclick="selectBuilderOption('garmentType','Top',this)">Top</button>
+                <button class="option-btn" onclick="selectBuilderOption('garmentType','Bottom',this)">Bottom</button>
+              </div>
+            </div>
+
+            <!-- Neckline (shows for tops) -->
+            <div class="builder-group" id="builderNecklineGroup" style="display:none">
+              <h4>&#10023; Neckline</h4>
+              <div class="option-grid" id="builderNeckline"></div>
+            </div>
+
+            <!-- Bodice Style (shows for tops) -->
+            <div class="builder-group" id="builderBodiceGroup" style="display:none">
+              <h4>&#9997; Bodice Style</h4>
+              <div class="option-grid" id="builderBodice"></div>
+            </div>
+
+            <!-- Sleeve Style (shows for tops) -->
+            <div class="builder-group" id="builderSleeveGroup" style="display:none">
+              <h4>&#128170; Sleeves</h4>
+              <div class="option-grid" id="builderSleeve"></div>
+            </div>
+
+            <!-- Top Length (shows for tops) -->
+            <div class="builder-group" id="builderTopLengthGroup" style="display:none">
+              <h4>&#128207; Length</h4>
+              <div class="option-grid" id="builderTopLength"></div>
+            </div>
+
+            <!-- Bottom Style (shows for bottoms) -->
+            <div class="builder-group" id="builderBottomStyleGroup" style="display:none">
+              <h4>&#128086; Style</h4>
+              <div class="option-grid" id="builderBottomStyle"></div>
+            </div>
+
+            <!-- Waistband (shows for bottoms) -->
+            <div class="builder-group" id="builderWaistbandGroup" style="display:none">
+              <h4>&#127000; Waistband</h4>
+              <div class="option-grid" id="builderWaistband"></div>
+            </div>
+
+            <!-- Bottom Length (shows for bottoms) -->
+            <div class="builder-group" id="builderBottomLengthGroup" style="display:none">
+              <h4>&#128207; Length</h4>
+              <div class="option-grid" id="builderBottomLength"></div>
+            </div>
+
+            <!-- Closure -->
+            <div class="builder-group" id="builderClosureGroup" style="display:none">
+              <h4>&#128274; Closure</h4>
+              <div class="option-grid" id="builderClosure"></div>
+            </div>
+
+            <!-- Hem Finish -->
+            <div class="builder-group" id="builderHemGroup" style="display:none">
+              <h4>&#10004; Hem Finish</h4>
+              <div class="option-grid" id="builderHem"></div>
+            </div>
+
+            <!-- Embellishments -->
+            <div class="builder-group" id="builderEmbellishGroup" style="display:none">
+              <h4>&#10024; Embellishments (pick any)</h4>
+              <div class="option-grid" id="builderEmbellish"></div>
+            </div>
+
+            <!-- Fabric Choice -->
+            <div class="builder-group" id="builderFabricGroup" style="display:none">
+              <h4>&#129525; Fabric Type</h4>
+              <div class="option-grid" id="builderFabric"></div>
+              <div id="fabricNotes" style="margin-top:1rem; padding:1rem; background:var(--cream); border-radius:var(--radius-sm); display:none">
+                <p style="font-weight:700; color:var(--terracotta); margin-bottom:0.25rem" id="fabricNotesTitle"></p>
+                <p style="font-size:0.88rem; margin:0" id="fabricNotesText"></p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Preview -->
+          <div class="builder-preview">
+            <h3>Your Pattern</h3>
+            <div class="preview-sketch" id="previewSketch">
+              <span>&#128085;</span>
+            </div>
+            <div class="preview-details" id="previewDetails">
+              <div class="preview-detail-row">
+                <span class="label">Type</span>
+                <span class="value" id="pvType">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Size</span>
+                <span class="value" id="pvSize">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Neckline</span>
+                <span class="value" id="pvNeckline">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Bodice</span>
+                <span class="value" id="pvBodice">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Sleeves</span>
+                <span class="value" id="pvSleeves">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Length</span>
+                <span class="value" id="pvLength">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Closure</span>
+                <span class="value" id="pvClosure">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Hem</span>
+                <span class="value" id="pvHem">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Fabric</span>
+                <span class="value" id="pvFabric">—</span>
+              </div>
+              <div class="preview-detail-row">
+                <span class="label">Extras</span>
+                <span class="value" id="pvExtras">—</span>
+              </div>
+            </div>
+            <button class="btn btn-accent btn-lg" style="width:100%; margin-top:1.5rem; justify-content:center" onclick="viewPatternMeasurements()">
+              View Measurements
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PAGE: SIZE CHARTS                   -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="page" id="page-measurements">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Size Charts &amp; Pattern Measurements</h2>
+          <p>Body measurements and pattern-cutting dimensions with seam allowance included</p>
+        </div>
+
+        <!-- Quick selectors -->
+        <div class="selector-section">
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem">
+            <select id="chartGender" class="option-btn" onchange="updateChartGroups()" style="cursor:pointer">
+              <option value="">Select Gender...</option>
+              <option value="female">Girls / Women</option>
+              <option value="male">Boys / Men</option>
+            </select>
+            <select id="chartGroup" class="option-btn" onchange="renderSizeChart()" style="cursor:pointer">
+              <option value="">Select Age Group...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="chartOutput"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>Stitch &amp; Sew</h4>
+        <p style="font-size:0.9rem">Patterns made with care for every body and every skill level.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#" onclick="navigateTo('patterns'); return false;">Pattern Library</a>
+        <a href="#" onclick="navigateTo('builder'); return false;">Build Your Own</a>
+        <a href="#" onclick="navigateTo('measurements'); return false;">Size Charts</a>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a href="#">Fabric Guide</a>
+        <a href="#">Sewing Tips</a>
+        <a href="#">Glossary</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Stitch &amp; Sew. All patterns &amp; measurements provided for personal use.
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="data/measurements.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
