@@ -234,13 +234,13 @@ const GarmentSVG = {
 
   _fabricColor(fabric) {
     const map = {
-      cotton_woven: '#A8D5D5', jersey_knit: '#C4B7D4', stretch_knit: '#2C2C2C',
-      rib_knit: '#6B7C47', french_terry: '#7A5B7E', polar_fleece: '#D4A843',
-      denim: '#2C3E5A', corduroy: '#B8912E', lightweight_sheer: '#F0DFA4',
-      linen: '#E8E3DC', satin_silky: '#E07B6A', minky_plush: '#A8D5D5',
-      quilted: '#C45B3A', wool_coating: '#6B6560'
+      cotton_woven: '#C49A6C', jersey_knit: '#8FA06A', stretch_knit: '#3A3028',
+      rib_knit: '#5A6B3C', french_terry: '#A0724A', polar_fleece: '#C9943E',
+      denim: '#5C3A1E', corduroy: '#B8912E', lightweight_sheer: '#E8D5A9',
+      linen: '#E0C47A', satin_silky: '#C2552A', minky_plush: '#D4A843',
+      quilted: '#B85C3A', wool_coating: '#6B4226'
     };
-    return map[fabric] || '#3B8C8C';
+    return map[fabric] || '#C2552A';
   },
 
   _buildTop(col, neck, bodice, sleeve, length, closure, isDress) {
