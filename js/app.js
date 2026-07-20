@@ -820,10 +820,9 @@ function initHomeSizeGrid() {
 
   grid.innerHTML = ranges.map(r => `
     <div class="size-card" style="cursor:pointer" onclick="openSizeRange('${r.key}')">
-      <div class="size-card-icon" style="background:${r.bg}; font-family:var(--font-display); font-size:1rem; color:var(--walnut)">${r.label.charAt(0)}</div>
+      <div class="size-card-icon" style="background:${r.bg}; font-family:var(--font-display); font-size:0.82rem; color:var(--walnut)">${r.sizes}</div>
       <h4>${r.label}</h4>
-      <p style="font-size:0.8rem; margin:0 0 4px">${r.sizes}</p>
-      <p style="font-size:0.72rem; margin:0; color:var(--burnt-orange); font-weight:600">${r.genders}</p>
+      <p style="font-size:0.75rem; margin:0; color:var(--burnt-orange); font-weight:600">${r.genders}</p>
     </div>
   `).join('');
 }
