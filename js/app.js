@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════
    STITCH & SEW — Application Logic
+   Mid-Century Modern Edition
    ═══════════════════════════════════════ */
 
 // ─── STATE ─────────────────────────────
 
 const state = {
-  // Pattern browser
   selectedGender: null,
   selectedAgeGroup: null,
   selectedSize: null,
@@ -13,7 +13,6 @@ const state = {
   currentCatalogTab: 'tops',
   activeFabricFilter: 'all',
 
-  // Builder
   builder: {
     garmentType: null,
     neckline: null,
@@ -29,16 +28,14 @@ const state = {
   }
 };
 
-// ─── ICON MAP ──────────────────────────
+// ─── CATALOG TABS CONFIG ───────────────
 
-const PATTERN_ICONS = {
-  tshirt:'&#128085;', tank:'&#127939;', henley:'&#128085;', buttonup:'&#128084;',
-  blouse:'&#128090;', hoodie:'&#129509;', raglan:'&#128085;', peplum:'&#128087;',
-  tunic:'&#128087;', vest:'&#129508;', jacket:'&#129509;', onesie:'&#128118;',
-  elasticpants:'&#128086;', joggers:'&#128086;', leggings:'&#128086;',
-  jeans:'&#128086;', shorts:'&#129507;', gatheredskirt:'&#128089;',
-  alineskirt:'&#128089;', overalls:'&#128086;', bloomers:'&#128118;', dress:'&#128087;'
-};
+const CATALOG_TABS = [
+  { key: 'tops', label: 'Tops' },
+  { key: 'bottoms', label: 'Bottoms' },
+  { key: 'dresses', label: 'Dresses' },
+  { key: 'skirts', label: 'Skirts' }
+];
 
 // ─── NAVIGATION ────────────────────────
 
@@ -47,30 +44,22 @@ function navigateTo(pageId) {
   const page = document.getElementById('page-' + pageId);
   if (page) page.classList.add('active');
 
-  // Update active nav link
   document.querySelectorAll('.nav-links a, .nav-links button').forEach(a => a.classList.remove('active'));
   document.querySelectorAll(`[data-page="${pageId}"]`).forEach(a => a.classList.add('active'));
 
-  // Close mobile nav & dropdowns
   document.getElementById('navLinks').classList.remove('open');
   document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('show'));
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function toggleMobileNav() {
-  document.getElementById('navLinks').classList.toggle('open');
-}
+function toggleMobileNav() { document.getElementById('navLinks').classList.toggle('open'); }
 
 function toggleDropdown(btn) {
   const menu = btn.nextElementSibling;
-  document.querySelectorAll('.dropdown-menu').forEach(d => {
-    if (d !== menu) d.classList.remove('show');
-  });
+  document.querySelectorAll('.dropdown-menu').forEach(d => { if (d !== menu) d.classList.remove('show'); });
   menu.classList.toggle('show');
 }
 
-// Close dropdowns on outside click
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.nav-links > li')) {
     document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('show'));
@@ -94,16 +83,27 @@ function getGroupsForGender(gender) {
     .map(([key, v]) => ({ key, label: v.label, ageGroup: v.ageGroup }));
 }
 
-function selectGender(gender) {
+function initGenderSelect() {
+  const container = document.getElementById('genderSelect');
+  container.innerHTML = `
+    <button class="option-btn" onclick="selectGender('female', this)">
+      <div class="opt-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="10" fill="#E07B6A" stroke="#2C2C2C" stroke-width="1.5"/><path d="M24 26 L24 42 M18 34 L30 34" stroke="#2C2C2C" stroke-width="2"/></svg></div>
+      Girls / Women
+    </button>
+    <button class="option-btn" onclick="selectGender('male', this)">
+      <div class="opt-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="20" cy="22" r="10" fill="#3B8C8C" stroke="#2C2C2C" stroke-width="1.5"/><path d="M28 14 L38 4 M38 4 L28 4 M38 4 L38 14" stroke="#2C2C2C" stroke-width="2"/></svg></div>
+      Boys / Men
+    </button>`;
+}
+
+function selectGender(gender, btn) {
   state.selectedGender = gender;
   state.selectedAgeGroup = null;
   state.selectedSize = null;
 
-  // Highlight button
-  document.querySelectorAll('#genderSelect .option-btn').forEach(b => b.classList.remove('selected'));
-  event.target.classList.add('selected');
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
 
-  // Populate age groups
   const groups = getGroupsForGender(gender);
   const container = document.getElementById('ageGroupSelect');
   container.innerHTML = groups.map(g =>
@@ -118,8 +118,7 @@ function selectGender(gender) {
 function selectAgeGroup(groupKey, btn) {
   state.selectedAgeGroup = groupKey;
   state.selectedSize = null;
-
-  document.querySelectorAll('#ageGroupSelect .option-btn').forEach(b => b.classList.remove('selected'));
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 
   const group = MEASUREMENTS[groupKey];
@@ -135,45 +134,51 @@ function selectAgeGroup(groupKey, btn) {
 function selectSize(size, btn) {
   state.selectedSize = size;
   state.selectedSizeData = MEASUREMENTS[state.selectedAgeGroup].sizes[size];
-
-  document.querySelectorAll('#sizeSelect .option-btn').forEach(b => b.classList.remove('selected'));
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 
   state.activeFabricFilter = 'all';
   state.currentCatalogTab = 'tops';
 
-  // Build fabric filter chips
+  buildCatalogTabs();
   buildFabricFilter();
-
-  // Show results
   document.getElementById('catalogResults').style.display = 'block';
   renderPatternGrid();
-
-  // Reset tab UI
-  document.querySelectorAll('.tabs .tab-btn').forEach((t, i) => {
-    t.classList.toggle('active', i === 0);
-  });
 
   setTimeout(() => {
     document.getElementById('catalogResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 100);
 }
 
+function buildCatalogTabs() {
+  const container = document.getElementById('catalogTabs');
+  container.innerHTML = CATALOG_TABS.map((t, i) =>
+    `<button class="tab-btn${i === 0 ? ' active' : ''}" onclick="switchCatalogTab('${t.key}', this)">${t.label}</button>`
+  ).join('');
+}
+
 function buildFabricFilter() {
   const container = document.getElementById('fabricFilter');
+  const patterns = getFilteredCatalog();
   const allFabrics = new Set();
+  patterns.forEach(p => p.fabrics.forEach(f => allFabrics.add(f)));
 
-  PATTERN_CATALOG[state.currentCatalogTab].forEach(p => {
-    p.fabrics.forEach(f => allFabrics.add(f));
-  });
-
-  let html = '<span class="filter-label">Filter by fabric:</span>';
+  let html = '<span class="filter-label">Fabric:</span>';
   html += `<button class="filter-chip active" onclick="filterByFabric('all', this)">All</button>`;
   allFabrics.forEach(f => {
-    const label = FABRIC_ADJUSTMENTS[f]?.label.split('(')[0].trim() || f;
+    const label = FABRIC_ADJUSTMENTS[f]?.label.split('(')[0].trim().split('/')[0].trim() || f;
     html += `<button class="filter-chip" onclick="filterByFabric('${f}', this)">${label}</button>`;
   });
   container.innerHTML = html;
+}
+
+function getFilteredCatalog() {
+  const ageGroup = MEASUREMENTS[state.selectedAgeGroup]?.ageGroup;
+  let patterns = PATTERN_CATALOG[state.currentCatalogTab] || [];
+  return patterns.filter(p => {
+    if (p.ageLimit && !p.ageLimit.includes(ageGroup)) return false;
+    return true;
+  });
 }
 
 function filterByFabric(fabric, btn) {
@@ -194,43 +199,29 @@ function switchCatalogTab(tab, btn) {
 
 function renderPatternGrid() {
   const container = document.getElementById('patternGrid');
-  const ageGroup = MEASUREMENTS[state.selectedAgeGroup]?.ageGroup;
-  let patterns = PATTERN_CATALOG[state.currentCatalogTab];
+  let patterns = getFilteredCatalog();
 
-  // Filter by age limit
-  patterns = patterns.filter(p => {
-    if (!p.ageLimit) return true;
-    return p.ageLimit.includes(ageGroup);
-  });
-
-  // Also show non-age-limited patterns
-  patterns = PATTERN_CATALOG[state.currentCatalogTab].filter(p => {
-    if (p.ageLimit && !p.ageLimit.includes(ageGroup)) return false;
-    return true;
-  });
-
-  // Filter by fabric
   if (state.activeFabricFilter !== 'all') {
     patterns = patterns.filter(p => p.fabrics.includes(state.activeFabricFilter));
   }
 
   if (patterns.length === 0) {
-    container.innerHTML = '<p style="text-align:center; color:var(--dusty-rose); padding:2rem">No patterns match this filter. Try a different fabric type.</p>';
+    container.innerHTML = '<p style="text-align:center; color:var(--warm-gray); padding:3rem; grid-column:1/-1">No patterns match this filter.</p>';
     return;
   }
 
   container.innerHTML = patterns.map(p => {
-    const icon = PATTERN_ICONS[p.image] || '&#128085;';
+    const svgIcon = GarmentSVG.catalogIcon(p.image);
     const diffClass = p.difficulty.toLowerCase();
-    const fabricTags = p.fabrics.map(f => {
+    const fabricTags = p.fabrics.slice(0, 4).map(f => {
       const name = FABRIC_ADJUSTMENTS[f]?.label.split('(')[0].trim().split('/')[0].trim() || f;
       return `<span class="fabric-tag">${name}</span>`;
     }).join('');
 
     return `
-      <div class="pattern-card" onclick="showToast('Pattern: ${p.name} — Size ${state.selectedSize}')">
-        <div class="pattern-card-img">
-          ${icon}
+      <div class="pattern-card" onclick="showToast('${p.name} — Size ${state.selectedSize}')">
+        <div class="pattern-card-img" style="background:linear-gradient(135deg, var(--cream), #f0ebe3)">
+          ${svgIcon}
           <span class="difficulty-badge ${diffClass}">${p.difficulty}</span>
         </div>
         <div class="pattern-card-body">
@@ -238,87 +229,109 @@ function renderPatternGrid() {
           <p>${p.description}</p>
           <div class="fabric-tags">${fabricTags}</div>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
 // ─── BUILDER ───────────────────────────
 
-function populateBuilderOptions(containerId, options, optionKey, multi) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = options.map(opt =>
-    `<button class="option-btn" onclick="selectBuilderOption('${optionKey}','${opt.replace(/'/g,"\\'")}',this,${!!multi})">${opt}</button>`
+const GARMENT_TYPES = [
+  { key:'Top', label:'Top', icon:'tshirt' },
+  { key:'Dress', label:'Dress', icon:'dress' },
+  { key:'Bottom', label:'Pants', icon:'elasticpants' },
+  { key:'Skirt', label:'Skirt', icon:'gatheredskirt' },
+];
+
+function initBuilderGarmentTypes() {
+  const container = document.getElementById('builderGarmentType');
+  container.innerHTML = GARMENT_TYPES.map(t =>
+    `<button class="option-btn" onclick="selectBuilderGarmentType('${t.key}', this)">
+      <div class="opt-icon">${GarmentSVG.catalogIcon(t.icon, 'transparent')}</div>
+      ${t.label}
+    </button>`
+  ).join('');
+}
+
+function selectBuilderGarmentType(type, btn) {
+  state.builder.garmentType = type;
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  // Reset selections
+  Object.keys(state.builder).forEach(k => {
+    if (k !== 'garmentType') {
+      if (k === 'embellishments') state.builder[k] = [];
+      else state.builder[k] = null;
+    }
+  });
+
+  const isTop = type === 'Top' || type === 'Dress';
+  const isBottom = type === 'Bottom';
+  const isSkirt = type === 'Skirt';
+
+  // Show/hide groups
+  const show = (id, vis) => document.getElementById(id).style.display = vis ? 'block' : 'none';
+  show('builderNecklineGroup', isTop);
+  show('builderBodiceGroup', isTop);
+  show('builderSleeveGroup', isTop);
+  show('builderTopLengthGroup', isTop);
+  show('builderBottomStyleGroup', isBottom);
+  show('builderWaistbandGroup', isBottom || isSkirt);
+  show('builderBottomLengthGroup', isBottom || isSkirt);
+  show('builderClosureGroup', true);
+  show('builderHemGroup', true);
+  show('builderEmbellishGroup', true);
+  show('builderFabricGroup', true);
+
+  if (isTop) {
+    populateOptions('builderNeckline', BUILDER_OPTIONS.neckline, 'neckline');
+    populateOptions('builderBodice', BUILDER_OPTIONS.bodiceStyle, 'bodiceStyle');
+    populateOptions('builderSleeve', BUILDER_OPTIONS.sleeveStyle, 'sleeveStyle');
+    const lengths = type === 'Dress' ? BUILDER_OPTIONS.length.dress : BUILDER_OPTIONS.length.top;
+    populateOptions('builderTopLength', lengths, 'length');
+  }
+  if (isBottom) {
+    populateOptions('builderBottomStyle', BUILDER_OPTIONS.bottomStyle.filter(s => !s.includes('Skirt') && s !== 'Circle Skirt'), 'bottomStyle');
+    populateOptions('builderWaistband', BUILDER_OPTIONS.waistband, 'waistband');
+    populateOptions('builderBottomLength', BUILDER_OPTIONS.length.bottom, 'length');
+  }
+  if (isSkirt) {
+    populateOptions('builderBottomStyle', BUILDER_OPTIONS.skirtStyle, 'bottomStyle');
+    populateOptions('builderWaistband', BUILDER_OPTIONS.waistband, 'waistband');
+    populateOptions('builderBottomLength', BUILDER_OPTIONS.length.skirt, 'length');
+  }
+
+  populateOptions('builderClosure', BUILDER_OPTIONS.closure, 'closure');
+  populateOptions('builderHem', BUILDER_OPTIONS.hemFinish, 'hemFinish');
+  populateOptions('builderEmbellish', BUILDER_OPTIONS.embellishments, 'embellishments', true);
+
+  // Fabric options
+  const fabricContainer = document.getElementById('builderFabric');
+  fabricContainer.innerHTML = Object.entries(FABRIC_ADJUSTMENTS).map(([key, v]) =>
+    `<button class="option-btn compact" onclick="selectBuilderFabric('${key}', this)">${v.label.split('(')[0].trim()}</button>`
+  ).join('');
+
+  document.getElementById('fabricNotes').style.display = 'none';
+  updateBuilderPreview();
+}
+
+function populateOptions(containerId, options, key, multi) {
+  document.getElementById(containerId).innerHTML = options.map(opt =>
+    `<button class="option-btn compact" onclick="selectBuilderOption('${key}','${opt.replace(/'/g, "\\'")}',this,${!!multi})">${opt}</button>`
   ).join('');
 }
 
 function selectBuilderOption(key, value, btn, multi) {
   if (multi) {
-    // Toggle for embellishments
     btn.classList.toggle('selected');
     const idx = state.builder.embellishments.indexOf(value);
-    if (idx >= 0) {
-      state.builder.embellishments.splice(idx, 1);
-    } else {
-      state.builder.embellishments.push(value);
-    }
+    if (idx >= 0) state.builder.embellishments.splice(idx, 1);
+    else state.builder.embellishments.push(value);
   } else {
-    // Single select
-    const siblings = btn.parentElement.querySelectorAll('.option-btn');
-    siblings.forEach(s => s.classList.remove('selected'));
+    btn.parentElement.querySelectorAll('.option-btn').forEach(s => s.classList.remove('selected'));
     btn.classList.add('selected');
     state.builder[key] = value;
   }
-
-  // Show/hide relevant sections based on garment type
-  if (key === 'garmentType') {
-    const isTop = value === 'Top';
-    document.getElementById('builderNecklineGroup').style.display   = isTop ? 'block' : 'none';
-    document.getElementById('builderBodiceGroup').style.display     = isTop ? 'block' : 'none';
-    document.getElementById('builderSleeveGroup').style.display     = isTop ? 'block' : 'none';
-    document.getElementById('builderTopLengthGroup').style.display  = isTop ? 'block' : 'none';
-    document.getElementById('builderBottomStyleGroup').style.display  = isTop ? 'none' : 'block';
-    document.getElementById('builderWaistbandGroup').style.display    = isTop ? 'none' : 'block';
-    document.getElementById('builderBottomLengthGroup').style.display = isTop ? 'none' : 'block';
-    document.getElementById('builderClosureGroup').style.display   = 'block';
-    document.getElementById('builderHemGroup').style.display       = 'block';
-    document.getElementById('builderEmbellishGroup').style.display = 'block';
-    document.getElementById('builderFabricGroup').style.display    = 'block';
-
-    // Populate sub-options
-    if (isTop) {
-      populateBuilderOptions('builderNeckline', BUILDER_OPTIONS.neckline, 'neckline');
-      populateBuilderOptions('builderBodice', BUILDER_OPTIONS.bodiceStyle, 'bodiceStyle');
-      populateBuilderOptions('builderSleeve', BUILDER_OPTIONS.sleeveStyle, 'sleeveStyle');
-      populateBuilderOptions('builderTopLength', BUILDER_OPTIONS.length.top, 'length');
-    } else {
-      populateBuilderOptions('builderBottomStyle', BUILDER_OPTIONS.bottomStyle, 'bottomStyle');
-      populateBuilderOptions('builderWaistband', BUILDER_OPTIONS.waistband, 'waistband');
-      populateBuilderOptions('builderBottomLength', BUILDER_OPTIONS.length.bottom, 'length');
-    }
-    populateBuilderOptions('builderClosure', BUILDER_OPTIONS.closure, 'closure');
-    populateBuilderOptions('builderHem', BUILDER_OPTIONS.hemFinish, 'hemFinish');
-    populateBuilderOptions('builderEmbellish', BUILDER_OPTIONS.embellishments, 'embellishments', true);
-
-    // Fabric options
-    const fabricContainer = document.getElementById('builderFabric');
-    fabricContainer.innerHTML = Object.entries(FABRIC_ADJUSTMENTS).map(([key, v]) =>
-      `<button class="option-btn" onclick="selectBuilderFabric('${key}', this)">${v.label.split('(')[0].trim()}</button>`
-    ).join('');
-
-    // Reset builder state for new type
-    state.builder.neckline = null;
-    state.builder.bodiceStyle = null;
-    state.builder.sleeveStyle = null;
-    state.builder.bottomStyle = null;
-    state.builder.waistband = null;
-    state.builder.closure = null;
-    state.builder.hemFinish = null;
-    state.builder.length = null;
-    state.builder.fabric = null;
-    state.builder.embellishments = [];
-  }
-
   updateBuilderPreview();
 }
 
@@ -328,14 +341,9 @@ function selectBuilderFabric(fabricKey, btn) {
   state.builder.fabric = fabricKey;
 
   const fab = FABRIC_ADJUSTMENTS[fabricKey];
-  const notesDiv = document.getElementById('fabricNotes');
-  const notesTitle = document.getElementById('fabricNotesTitle');
-  const notesText = document.getElementById('fabricNotesText');
-
-  notesDiv.style.display = 'block';
-  notesTitle.textContent = fab.description;
-  notesText.textContent = fab.notes;
-
+  document.getElementById('fabricNotes').style.display = 'block';
+  document.getElementById('fabricNotesTitle').textContent = fab.description;
+  document.getElementById('fabricNotesText').textContent = fab.notes;
   updateBuilderPreview();
 }
 
@@ -344,14 +352,10 @@ function updateBuilderSizes() {
   const ageGroupSelect = document.getElementById('builderAgeGroup');
   ageGroupSelect.innerHTML = '<option value="">Age Group...</option>';
   document.getElementById('builderSize').innerHTML = '<option value="">Size...</option>';
-
   if (!gender) return;
-
-  const groups = getGroupsForGender(gender);
-  groups.forEach(g => {
+  getGroupsForGender(gender).forEach(g => {
     const opt = document.createElement('option');
-    opt.value = g.key;
-    opt.textContent = g.label;
+    opt.value = g.key; opt.textContent = g.label;
     ageGroupSelect.appendChild(opt);
   });
 }
@@ -360,78 +364,351 @@ function updateBuilderSizeList() {
   const groupKey = document.getElementById('builderAgeGroup').value;
   const sizeSelect = document.getElementById('builderSize');
   sizeSelect.innerHTML = '<option value="">Size...</option>';
-
   if (!groupKey || !MEASUREMENTS[groupKey]) return;
-
   Object.keys(MEASUREMENTS[groupKey].sizes).forEach(s => {
     const opt = document.createElement('option');
-    opt.value = s;
-    opt.textContent = s;
+    opt.value = s; opt.textContent = s;
     sizeSelect.appendChild(opt);
   });
 }
 
 function updateBuilderPreview() {
   const b = state.builder;
-  const sizeSelect = document.getElementById('builderSize');
-  const sizeLabel = sizeSelect.value || '—';
+  const sizeLabel = document.getElementById('builderSize').value || '—';
 
+  // Update text details
   document.getElementById('pvType').textContent     = b.garmentType || '—';
   document.getElementById('pvSize').textContent      = sizeLabel;
   document.getElementById('pvNeckline').textContent  = b.neckline || '—';
   document.getElementById('pvBodice').textContent    = b.bodiceStyle || '—';
   document.getElementById('pvSleeves').textContent   = b.sleeveStyle || '—';
-  document.getElementById('pvLength').textContent    = b.length || (b.bottomStyle || '—');
+  document.getElementById('pvLength').textContent    = b.length || b.bottomStyle || '—';
   document.getElementById('pvClosure').textContent   = b.closure || '—';
   document.getElementById('pvHem').textContent       = b.hemFinish || '—';
   document.getElementById('pvFabric').textContent    = b.fabric ? FABRIC_ADJUSTMENTS[b.fabric].label.split('(')[0].trim() : '—';
   document.getElementById('pvExtras').textContent    = b.embellishments.length > 0 ? b.embellishments.join(', ') : '—';
 
-  // Update sketch icon
+  // Update SVG preview
   const sketch = document.getElementById('previewSketch');
-  if (b.garmentType === 'Top') {
-    sketch.innerHTML = '<span>&#128085;</span>';
-  } else if (b.garmentType === 'Bottom') {
-    sketch.innerHTML = '<span>&#128086;</span>';
+  if (b.garmentType) {
+    sketch.innerHTML = GarmentSVG.buildPreview(b);
+  } else {
+    sketch.innerHTML = '<svg viewBox="0 0 180 300"><text x="90" y="150" text-anchor="middle" fill="#BBB" font-size="13" font-family="Inter, sans-serif">Select a garment type</text></svg>';
   }
+
+  // Update yardage
+  updateYardage();
+}
+
+// ─── YARDAGE CALCULATOR ────────────────
+
+function updateYardage() {
+  const b = state.builder;
+  const groupKey = document.getElementById('builderAgeGroup').value;
+  const sizeKey = document.getElementById('builderSize').value;
+
+  if (!b.garmentType || !groupKey || !sizeKey) {
+    ['yardageMain','yardageLining','yardageInterfacing','yardageElastic','yardageThread','yardageNotions'].forEach(id =>
+      document.getElementById(id).textContent = '—'
+    );
+    return;
+  }
+
+  const sizeData = MEASUREMENTS[groupKey]?.sizes[sizeKey];
+  if (!sizeData) return;
+
+  const ageGroup = MEASUREMENTS[groupKey]?.ageGroup;
+  const isInfant = ageGroup === 'infant';
+  const isToddler = ageGroup === 'toddler';
+  const isAdult = ageGroup === 'adult';
+
+  // Base yardage depends on garment type and size
+  let mainYds, liningYds = 0, interfacingYds = 0, elasticIn = 0;
+  const bodyLen = sizeData.backWaistLength || 16;
+  const inseam = sizeData.inseam || 30;
+  const chest = sizeData.chest || sizeData.bust || 36;
+
+  const slvMultiplier = {
+    'Sleeveless': 0, 'Cap Sleeve': 0.1, 'Short Sleeve': 0.2, '3/4 Sleeve': 0.35,
+    'Long Sleeve': 0.5, 'Bell Sleeve': 0.65, 'Puff Sleeve': 0.5, 'Bishop Sleeve': 0.6, 'Raglan Sleeve': 0.5
+  };
+  const slvExtra = slvMultiplier[b.sleeveStyle] || 0.3;
+
+  if (b.garmentType === 'Top') {
+    mainYds = isInfant ? 0.5 : isToddler ? 0.75 : isAdult ? 1.5 + slvExtra : 1.0 + slvExtra;
+    if (b.length === 'Tunic (Mid-Thigh)') mainYds += 0.5;
+    if (b.closure === 'Button Front' || b.closure === 'Button Back') interfacingYds = 0.25;
+  } else if (b.garmentType === 'Dress') {
+    mainYds = isInfant ? 0.75 : isToddler ? 1.25 : isAdult ? 3.0 + slvExtra : 2.0 + slvExtra;
+    if (b.length === 'Maxi (Ankle)') mainYds += 1;
+    liningYds = mainYds * 0.6;
+    interfacingYds = 0.25;
+  } else if (b.garmentType === 'Bottom') {
+    mainYds = isInfant ? 0.5 : isToddler ? 0.75 : isAdult ? 2.0 : 1.25;
+    if (b.length === 'Short (Mid-Thigh)') mainYds *= 0.6;
+    if (b.bottomStyle === 'Wide Leg' || b.bottomStyle === 'Flared') mainYds += 0.5;
+    elasticIn = chest + 4;
+  } else if (b.garmentType === 'Skirt') {
+    mainYds = isInfant ? 0.5 : isToddler ? 0.75 : isAdult ? 1.75 : 1.0;
+    if (b.bottomStyle === 'Circle Skirt') mainYds *= 2;
+    if (b.length === 'Maxi') mainYds += 0.75;
+    liningYds = mainYds * 0.5;
+    elasticIn = (sizeData.waist || 28) + 4;
+  }
+
+  // Fabric type adjustment for nap layout
+  if (b.fabric === 'corduroy' || b.fabric === 'minky_plush') mainYds *= 1.15;
+  if (b.fabric === 'lightweight_sheer') liningYds = mainYds * 0.9;
+
+  // Embellishment extras
+  if (b.embellishments.includes('Ruffle Trim') || b.embellishments.includes('Lace Trim')) mainYds += 0.25;
+  if (b.embellishments.includes('Hood')) mainYds += 0.5;
+
+  // Waistband elastic
+  if (b.waistband && b.waistband.includes('Elastic')) elasticIn = (sizeData.waist || 28) + 2;
+  if (b.waistband === 'Drawstring') elasticIn = 0;
+
+  // Notions
+  let notions = [];
+  if (b.closure === 'Button Front' || b.closure === 'Button Back') notions.push(`${Math.ceil(bodyLen / 3)} buttons`);
+  if (b.closure === 'Snap Buttons') notions.push(`${Math.ceil(bodyLen / 3)} snaps`);
+  if (b.closure && b.closure.includes('Zipper')) notions.push(`1 zipper (${Math.round(bodyLen)}"`);
+  if (b.closure === 'Hook & Eye') notions.push('hook & eye set');
+  if (b.closure === 'Velcro') notions.push('velcro strip');
+  if (b.closure === 'Ties/Bow') notions.push('ribbon/ties');
+  if (b.embellishments.includes('Piping')) notions.push('piping cord');
+  if (b.embellishments.includes('Ribbon/Bow')) notions.push('ribbon');
+
+  document.getElementById('yardageMain').textContent = mainYds.toFixed(1) + ' yds (45")';
+  document.getElementById('yardageLining').textContent = liningYds > 0 ? liningYds.toFixed(1) + ' yds' : 'None';
+  document.getElementById('yardageInterfacing').textContent = interfacingYds > 0 ? interfacingYds.toFixed(1) + ' yds' : 'None';
+  document.getElementById('yardageElastic').textContent = elasticIn > 0 ? Math.round(elasticIn) + '"' : 'None';
+  document.getElementById('yardageThread').textContent = '1 spool matching';
+  document.getElementById('yardageNotions').textContent = notions.length > 0 ? notions.join(', ') : 'None';
+}
+
+// ─── FINALIZE & PRINT ──────────────────
+
+function finalizePattern() {
+  const b = state.builder;
+  const groupKey = document.getElementById('builderAgeGroup').value;
+  const sizeKey = document.getElementById('builderSize').value;
+
+  if (!b.garmentType || !groupKey || !sizeKey) {
+    showToast('Please complete all selections before finalizing.');
+    return;
+  }
+
+  const sizeData = MEASUREMENTS[groupKey]?.sizes[sizeKey];
+  if (!sizeData) { showToast('Invalid size selection.'); return; }
+
+  // Fill print modal
+  document.getElementById('printSketch').innerHTML = GarmentSVG.buildPreview(b);
+
+  // Specs
+  const specs = [
+    ['Garment Type', b.garmentType],
+    ['Size', sizeKey + ' (' + (MEASUREMENTS[groupKey]?.label || '') + ')'],
+    ['Neckline', b.neckline],
+    ['Bodice / Fit', b.bodiceStyle],
+    ['Sleeves', b.sleeveStyle],
+    ['Length', b.length || b.bottomStyle],
+    ['Closure', b.closure],
+    ['Hem Finish', b.hemFinish],
+    ['Fabric', b.fabric ? FABRIC_ADJUSTMENTS[b.fabric].label : null],
+    ['Embellishments', b.embellishments.length > 0 ? b.embellishments.join(', ') : null]
+  ].filter(([,v]) => v);
+
+  document.getElementById('printSpecs').innerHTML = specs.map(([l, v]) =>
+    `<div class="print-spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`
+  ).join('');
+
+  // Materials
+  const mats = [
+    ['Main Fabric', document.getElementById('yardageMain').textContent],
+    ['Lining', document.getElementById('yardageLining').textContent],
+    ['Interfacing', document.getElementById('yardageInterfacing').textContent],
+    ['Elastic', document.getElementById('yardageElastic').textContent],
+    ['Thread', document.getElementById('yardageThread').textContent],
+    ['Notions', document.getElementById('yardageNotions').textContent],
+  ];
+  document.getElementById('printMaterials').innerHTML = mats.map(([l, v]) =>
+    `<div class="print-spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`
+  ).join('');
+
+  // Key measurements table
+  const SA = SEAM_ALLOWANCES.standard;
+  const rows = buildMeasurementRows(sizeData, b, SA);
+  let tbl = '<table class="measurement-table"><thead><tr><th>Measurement</th><th>Body</th><th>Pattern Cut (with SA)</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    tbl += `<tr><td><strong>${r.label}</strong></td><td>${r.body}"</td><td>${r.cut}"</td></tr>`;
+  });
+  tbl += '</tbody></table>';
+
+  // 1" calibration square
+  tbl += `
+    <div style="margin-top:1.5rem; padding:1rem; border:1px solid var(--light-gray); border-radius:var(--radius-md); background:var(--cream)">
+      <p style="font-weight:700; margin-bottom:8px; color:var(--charcoal); font-size:0.9rem">&#9632; 1-Inch Calibration Square</p>
+      <p style="font-size:0.82rem; margin-bottom:8px">After printing, measure this square to verify your print scale is correct. It must be exactly 1" x 1".</p>
+      <div style="width:96px; height:96px; border:2px solid #2C2C2C; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;">
+        <div style="background:#2C2C2C"></div><div style="background:white"></div>
+        <div style="background:white"></div><div style="background:#2C2C2C"></div>
+      </div>
+      <p style="font-size:0.75rem; margin-top:4px; margin-bottom:0; color:var(--warm-gray)">This square = 1" x 1" at 100% print scale (96 DPI)</p>
+    </div>`;
+
+  document.getElementById('printMeasurements').innerHTML = tbl;
+
+  // Fabric notes
+  if (b.fabric && FABRIC_ADJUSTMENTS[b.fabric]) {
+    const fab = FABRIC_ADJUSTMENTS[b.fabric];
+    document.getElementById('printFabricNotes').innerHTML = `
+      <p style="font-weight:700; color:var(--teal); margin-bottom:4px">${fab.label}</p>
+      <p style="margin-bottom:8px">${fab.description}</p>
+      <p style="margin-bottom:0">${fab.notes}</p>`;
+  } else {
+    document.getElementById('printFabricNotes').innerHTML = '<p style="margin:0">No fabric selected.</p>';
+  }
+
+  // Add assembly instructions
+  document.getElementById('printFabricNotes').innerHTML += buildAssemblyInstructions(b);
+
+  document.getElementById('printOverlay').classList.add('show');
+}
+
+function buildAssemblyInstructions(b) {
+  let steps = [];
+
+  steps.push('Pre-wash and press your fabric before cutting.');
+  steps.push('Lay out pattern pieces following the grainline. Use the 1" calibration square above to verify print accuracy before cutting.');
+  steps.push('Cut all pattern pieces, transferring all notches and markings.');
+
+  if (b.garmentType === 'Top' || b.garmentType === 'Dress') {
+    steps.push('Sew shoulder seams (right sides together). Press seams open or to one side.');
+    if (b.neckline === 'Shirt Collar' || b.neckline === 'Peter Pan Collar' || b.neckline === 'Mandarin Collar') {
+      steps.push('Construct collar pieces. Interface the upper collar. Attach collar to neckline, matching center back and notches.');
+    } else if (b.neckline === 'Hood') {
+      steps.push('Sew hood center seam. Attach hood to neckline, matching center back.');
+    } else {
+      steps.push('Finish neckline with binding, facing, or band as appropriate for your chosen neckline style.');
+    }
+    if (b.sleeveStyle && b.sleeveStyle !== 'Sleeveless') {
+      if (b.sleeveStyle === 'Raglan Sleeve') {
+        steps.push('Sew raglan sleeve seams from neckline to underarm on both front and back.');
+        steps.push('Sew continuous underarm and side seam in one pass on each side.');
+      } else {
+        steps.push('Set in sleeves: pin sleeve cap to armhole, matching notches and easing fullness. Stitch.');
+        steps.push('Sew side seams and underarm seams in one continuous pass.');
+      }
+      if (b.sleeveStyle === 'Puff Sleeve') {
+        steps.push('Gather sleeve cap between notches before setting in to create puff.');
+      }
+    } else {
+      steps.push('Sew side seams. Finish armhole edges with binding or facing.');
+    }
+    if (b.garmentType === 'Dress') {
+      steps.push('If bodice and skirt are separate pieces, sew them together at the waistline seam. Press seam toward bodice.');
+    }
+  }
+
+  if (b.garmentType === 'Bottom') {
+    steps.push('Sew front and back crotch seams separately. Press.');
+    steps.push('Place front and back right sides together. Sew inseams.');
+    steps.push('Sew outseams (side seams).');
+    if (b.waistband && b.waistband.includes('Elastic')) {
+      steps.push('Fold waistband casing to wrong side, leaving opening. Thread elastic through, overlap ends by 1", stitch elastic. Close opening.');
+    } else if (b.waistband === 'Flat Waistband') {
+      steps.push('Interface waistband. Fold, press, and attach to waist edge. Topstitch to secure.');
+    } else if (b.waistband === 'Drawstring') {
+      steps.push('Create casing at waist. Insert drawstring through casing, leaving tails at center front.');
+    }
+  }
+
+  if (b.garmentType === 'Skirt') {
+    steps.push('Sew side seams, leaving zipper opening if applicable.');
+    if (b.bottomStyle === 'Gathered Skirt' || b.bottomStyle === 'Circle Skirt') {
+      steps.push('Gather skirt top edge to match waistband measurement. Distribute gathers evenly.');
+    }
+    steps.push('Attach waistband or elastic casing.');
+  }
+
+  if (b.closure === 'Button Front' || b.closure === 'Button Back') {
+    steps.push('Create buttonhole placket. Mark buttonhole positions evenly spaced. Sew buttonholes and attach buttons.');
+  } else if (b.closure && b.closure.includes('Zipper')) {
+    steps.push('Install zipper following your preferred method (centered, lapped, or invisible).');
+  }
+
+  if (b.embellishments.includes('Pockets (Patch)')) steps.push('Construct and attach patch pockets at marked positions.');
+  if (b.embellishments.includes('Pockets (Welt)')) steps.push('Create welt pocket openings and attach pocket bags.');
+  if (b.embellishments.includes('Pockets (Side Seam)')) steps.push('Insert side seam pockets before closing side seams.');
+  if (b.embellishments.includes('Ruffle Trim') || b.embellishments.includes('Lace Trim')) steps.push('Attach trim to hem edge or desired position before hemming.');
+  if (b.embellishments.includes('Piping')) steps.push('Baste piping to seam edges before sewing seams.');
+
+  steps.push('Hem the garment using your selected hem finish. Press all seams and give a final press.');
+  steps.push('Try on garment and make any final adjustments. Enjoy your handmade creation!');
+
+  let html = '<div style="margin-top:1.5rem; border-top:1px solid var(--light-gray); padding-top:1.5rem">';
+  html += '<h3 style="margin-bottom:1rem; font-size:1.15rem">Assembly Instructions</h3>';
+  html += '<ol style="padding-left:1.25rem; font-size:0.88rem; line-height:1.8">';
+  steps.forEach(s => html += `<li style="margin-bottom:4px">${s}</li>`);
+  html += '</ol></div>';
+  return html;
+}
+
+function buildMeasurementRows(data, builder, SA) {
+  const rows = [];
+  const add = (label, bodyVal, saExtra) => {
+    if (bodyVal) rows.push({ label, body: bodyVal.toFixed(1), cut: toFrac(bodyVal + saExtra) });
+  };
+
+  const chest = data.chest || data.bust;
+  if (chest) add('Half Chest (on fold)', chest / 4, 0.5 + SA.seam);
+  add('Half Waist', (data.waist || 0) / 4, 0.25 + SA.seam);
+  add('Half Hip', (data.hip || 0) / 4, 0.5 + SA.seam);
+  add('Back Waist Length', data.backWaistLength, SA.neckline + SA.hemTop);
+  add('Shoulder Width (half)', (data.shoulder || 0) / 2, SA.seam);
+  add('Armhole Depth', data.armholeDepth, SA.seam);
+  add('Sleeve Length', data.sleeveLength, SA.seam + SA.hemSleeve);
+  add('Half Upper Arm', (data.upperArm || 0) / 2, 0.75 + SA.seam);
+  add('Inseam', data.inseam, SA.seam + SA.hemBottom);
+  add('Front Rise', data.frontRise, SA.seam * 2);
+  add('Back Rise', data.backRise, SA.seam * 2);
+  add('Half Thigh', (data.thigh || 0) / 2, 1 + SA.seam);
+
+  return rows;
+}
+
+function closePrintModal() {
+  document.getElementById('printOverlay').classList.remove('show');
+}
+
+function downloadPatternPDF() {
+  showToast('PDF generation coming soon. Use Print (Ctrl+P) and save as PDF for now.');
 }
 
 function viewPatternMeasurements() {
   const groupKey = document.getElementById('builderAgeGroup').value;
   const sizeKey = document.getElementById('builderSize').value;
+  if (!groupKey || !sizeKey) { showToast('Select your size first.'); return; }
 
-  if (!groupKey || !sizeKey) {
-    showToast('Please select your gender, age group, and size first.');
-    return;
-  }
-
-  // Switch to measurements page with the right selection
   navigateTo('measurements');
-
-  const gender = document.getElementById('builderGender').value;
-  document.getElementById('chartGender').value = gender;
+  document.getElementById('chartGender').value = document.getElementById('builderGender').value;
   updateChartGroups();
   document.getElementById('chartGroup').value = groupKey;
   renderSizeChart();
-
-  showToast(`Showing measurements for size ${sizeKey}`);
 }
 
-// ─── SIZE CHARTS PAGE ──────────────────
+// ─── SIZE CHARTS ───────────────────────
 
 function updateChartGroups() {
   const gender = document.getElementById('chartGender').value;
   const groupSelect = document.getElementById('chartGroup');
   groupSelect.innerHTML = '<option value="">Select Age Group...</option>';
   document.getElementById('chartOutput').innerHTML = '';
-
   if (!gender) return;
-
-  const groups = getGroupsForGender(gender);
-  groups.forEach(g => {
+  getGroupsForGender(gender).forEach(g => {
     const opt = document.createElement('option');
-    opt.value = g.key;
-    opt.textContent = g.label;
+    opt.value = g.key; opt.textContent = g.label;
     groupSelect.appendChild(opt);
   });
 }
@@ -439,106 +716,61 @@ function updateChartGroups() {
 function renderSizeChart() {
   const groupKey = document.getElementById('chartGroup').value;
   const output = document.getElementById('chartOutput');
-
-  if (!groupKey || !MEASUREMENTS[groupKey]) {
-    output.innerHTML = '';
-    return;
-  }
+  if (!groupKey || !MEASUREMENTS[groupKey]) { output.innerHTML = ''; return; }
 
   const group = MEASUREMENTS[groupKey];
   const sizes = Object.keys(group.sizes);
   const sampleData = group.sizes[sizes[0]];
-  const measurementKeys = Object.keys(sampleData).filter(k =>
-    !['age','weight','height'].includes(k)
-  );
-
+  const measurementKeys = Object.keys(sampleData).filter(k => !['age','weight','height'].includes(k));
   const SA = SEAM_ALLOWANCES.standard;
 
-  // Format measurement names nicely
   const nameMap = {
     chest:'Chest', waist:'Waist', hip:'Hip', bust:'Bust',
     backWaistLength:'Back Waist Length', frontWaistLength:'Front Waist Length',
-    shoulder:'Shoulder Width', neck:'Neck Circ.', armholeDepth:'Armhole Depth',
-    sleeveLength:'Sleeve Length', upperArm:'Upper Arm Circ.', wrist:'Wrist Circ.',
+    shoulder:'Shoulder Width', neck:'Neck', armholeDepth:'Armhole Depth',
+    sleeveLength:'Sleeve Length', upperArm:'Upper Arm', wrist:'Wrist',
     acrossBack:'Across Back', acrossFront:'Across Front',
-    inseam:'Inseam', outseam:'Outseam',
-    frontRise:'Front Rise', backRise:'Back Rise',
-    thigh:'Thigh Circ.', knee:'Knee Circ.'
+    inseam:'Inseam', outseam:'Outseam', frontRise:'Front Rise', backRise:'Back Rise',
+    thigh:'Thigh', knee:'Knee'
   };
 
-  // Build body measurement table
   let html = `<h3 style="margin:2rem 0 1rem">Body Measurements — ${group.label}</h3>`;
   html += '<div class="measurement-table-wrap"><table class="measurement-table">';
   html += `<thead><tr><th>Measurement</th>${sizes.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>`;
 
-  // Add age/weight/height rows first
-  if (sampleData.age) {
-    html += `<tr><td><strong>Age</strong></td>${sizes.map(s => `<td>${group.sizes[s].age || ''}</td>`).join('')}</tr>`;
-  }
-  if (sampleData.weight) {
-    html += `<tr><td><strong>Weight</strong></td>${sizes.map(s => `<td>${group.sizes[s].weight || ''}</td>`).join('')}</tr>`;
-  }
-  if (sampleData.height) {
-    html += `<tr><td><strong>Height</strong></td>${sizes.map(s => `<td>${group.sizes[s].height || ''}</td>`).join('')}</tr>`;
-  }
+  if (sampleData.age) html += `<tr><td><strong>Age</strong></td>${sizes.map(s => `<td>${group.sizes[s].age || ''}</td>`).join('')}</tr>`;
+  if (sampleData.weight) html += `<tr><td><strong>Weight</strong></td>${sizes.map(s => `<td>${group.sizes[s].weight || ''}</td>`).join('')}</tr>`;
+  if (sampleData.height) html += `<tr><td><strong>Height</strong></td>${sizes.map(s => `<td>${group.sizes[s].height || ''}</td>`).join('')}</tr>`;
 
   measurementKeys.forEach(key => {
-    const label = nameMap[key] || key;
-    html += `<tr><td><strong>${label}</strong></td>`;
-    html += sizes.map(s => `<td>${group.sizes[s][key]}"</td>`).join('');
-    html += '</tr>';
+    html += `<tr><td><strong>${nameMap[key] || key}</strong></td>${sizes.map(s => `<td>${group.sizes[s][key]}"</td>`).join('')}</tr>`;
   });
-
   html += '</tbody></table></div>';
 
-  // Build pattern cut measurement table
-  html += `<h3 style="margin:2rem 0 1rem">Pattern Cutting Measurements (with 5/8" SA + Ease)</h3>`;
+  html += `<h3 style="margin:2rem 0 1rem">Pattern Cutting Measurements (5/8" SA + Ease)</h3>`;
   html += '<div class="measurement-table-wrap"><table class="measurement-table">';
-  html += `<thead><tr><th>Pattern Piece Measurement</th>${sizes.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>`;
+  html += `<thead><tr><th>Pattern Piece</th>${sizes.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>`;
 
-  // Calculate pattern measurements
   const patternRows = [
-    { label:'Half Chest (fold to side, +ease +SA)', calc: d => toFrac((d.chest || d.bust)/4 + 0.5 + SA.seam) },
-    { label:'Half Waist (+ease +SA)', calc: d => toFrac(d.waist/4 + 0.25 + SA.seam) },
-    { label:'Half Hip (+ease +SA)', calc: d => toFrac(d.hip/4 + 0.5 + SA.seam) },
-    { label:'Bodice Length (neck SA + BWL + hem)', calc: d => toFrac(d.backWaistLength + SA.neckline + SA.hemTop) },
-    { label:'Half Shoulder (+SA)', calc: d => toFrac(d.shoulder/2 + SA.seam) },
+    { label:'Half Chest (+ease +SA)', calc: d => toFrac(((d.chest||d.bust)/4) + 0.5 + SA.seam) },
+    { label:'Half Waist (+ease +SA)', calc: d => toFrac((d.waist/4) + 0.25 + SA.seam) },
+    { label:'Half Hip (+ease +SA)', calc: d => toFrac((d.hip/4) + 0.5 + SA.seam) },
+    { label:'Bodice Length (+SA +hem)', calc: d => toFrac(d.backWaistLength + SA.neckline + SA.hemTop) },
+    { label:'Half Shoulder (+SA)', calc: d => toFrac((d.shoulder/2) + SA.seam) },
     { label:'Armhole Depth (+SA)', calc: d => toFrac(d.armholeDepth + SA.seam) },
-    { label:'Sleeve Length (cap SA + length + hem)', calc: d => toFrac(d.sleeveLength + SA.seam + SA.hemSleeve) },
-    { label:'Half Upper Arm (+ease +SA)', calc: d => toFrac(d.upperArm/2 + 0.75 + SA.seam) },
-    { label:'Half Wrist (+SA)', calc: d => toFrac(d.wrist/2 + SA.seam) },
+    { label:'Sleeve Length (+SA +hem)', calc: d => toFrac(d.sleeveLength + SA.seam + SA.hemSleeve) },
+    { label:'Half Upper Arm (+ease +SA)', calc: d => toFrac((d.upperArm/2) + 0.75 + SA.seam) },
     { label:'Inseam (+SA +hem)', calc: d => toFrac(d.inseam + SA.seam + SA.hemBottom) },
-    { label:'Front Rise (+waist SA +crotch SA)', calc: d => toFrac(d.frontRise + SA.seam * 2) },
-    { label:'Back Rise (+waist SA +crotch SA)', calc: d => toFrac(d.backRise + SA.seam * 2) },
-    { label:'Half Thigh (+ease +SA)', calc: d => toFrac(d.thigh/2 + 1 + SA.seam) },
-    { label:'Outseam (+waist SA +hem)', calc: d => toFrac(d.outseam + SA.seam + SA.hemBottom) },
+    { label:'Front Rise (+SA)', calc: d => toFrac(d.frontRise + SA.seam*2) },
+    { label:'Back Rise (+SA)', calc: d => toFrac(d.backRise + SA.seam*2) },
+    { label:'Half Thigh (+ease +SA)', calc: d => toFrac((d.thigh/2) + 1 + SA.seam) },
+    { label:'Outseam (+SA +hem)', calc: d => toFrac(d.outseam + SA.seam + SA.hemBottom) },
   ];
 
   patternRows.forEach(row => {
-    html += `<tr><td><strong>${row.label}</strong></td>`;
-    html += sizes.map(s => {
-      const d = group.sizes[s];
-      return `<td>${row.calc(d)}"</td>`;
-    }).join('');
-    html += '</tr>';
+    html += `<tr><td><strong>${row.label}</strong></td>${sizes.map(s => `<td>${row.calc(group.sizes[s])}"</td>`).join('')}</tr>`;
   });
-
   html += '</tbody></table></div>';
-
-  // Seam allowance reference
-  html += `
-    <div class="selector-section" style="margin-top:2rem">
-      <h3>Seam Allowance Built Into These Measurements</h3>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:1rem; margin-top:1rem">
-        <div><strong>Construction seams:</strong> 5/8"</div>
-        <div><strong>Neckline:</strong> 3/8"</div>
-        <div><strong>Top/sleeve hem:</strong> 1"</div>
-        <div><strong>Pants/skirt hem:</strong> 1-1/2"</div>
-        <div><strong>Chest ease:</strong> 2" total</div>
-        <div><strong>Hip ease:</strong> 2" total</div>
-      </div>
-    </div>
-  `;
 
   output.innerHTML = html;
 }
@@ -548,42 +780,34 @@ function renderSizeChart() {
 function toFrac(n) {
   const whole = Math.floor(n);
   const decimal = n - whole;
-
   const fractions = [
-    { val: 0,      str: '' },
-    { val: 0.125,  str: '1/8' },
-    { val: 0.25,   str: '1/4' },
-    { val: 0.375,  str: '3/8' },
-    { val: 0.5,    str: '1/2' },
-    { val: 0.625,  str: '5/8' },
-    { val: 0.75,   str: '3/4' },
-    { val: 0.875,  str: '7/8' },
-    { val: 1.0,    str: '' }
+    { val:0, str:'' }, { val:0.125, str:'1/8' }, { val:0.25, str:'1/4' },
+    { val:0.375, str:'3/8' }, { val:0.5, str:'1/2' }, { val:0.625, str:'5/8' },
+    { val:0.75, str:'3/4' }, { val:0.875, str:'7/8' }, { val:1.0, str:'' }
   ];
-
-  let closest = fractions[0];
-  let minDiff = Math.abs(decimal - fractions[0].val);
-
+  let closest = fractions[0], minDiff = 1;
   for (const f of fractions) {
     const diff = Math.abs(decimal - f.val);
-    if (diff < minDiff) {
-      minDiff = diff;
-      closest = f;
-    }
+    if (diff < minDiff) { minDiff = diff; closest = f; }
   }
-
-  if (closest.val === 1.0) {
-    return (whole + 1).toString();
-  } else if (closest.str === '') {
-    return whole.toString();
-  } else {
-    return whole > 0 ? `${whole}-${closest.str}` : closest.str;
-  }
+  if (closest.val === 1.0) return (whole + 1).toString();
+  if (closest.str === '') return whole.toString();
+  return whole > 0 ? `${whole}-${closest.str}` : closest.str;
 }
 
 // ─── INIT ──────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Nothing special needed — SPA is ready
-  console.log('Stitch & Sew loaded successfully.');
+  initGenderSelect();
+  initBuilderGarmentTypes();
+
+  // Close print modal on escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePrintModal();
+  });
+
+  // Close print modal on overlay click
+  document.getElementById('printOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closePrintModal();
+  });
 });

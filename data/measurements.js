@@ -278,6 +278,8 @@ const PATTERN_CATALOG = {
     { id:"raglan", name:"Raglan Tee", category:"tops", description:"Diagonal sleeve seam from neckline to underarm", difficulty:"Beginner", fabrics:["jersey_knit","french_terry","stretch_knit"], image:"raglan" },
     { id:"peplum", name:"Peplum Top", category:"tops", description:"Fitted bodice with flared ruffle at waist", difficulty:"Intermediate", fabrics:["cotton_woven","jersey_knit","satin_silky"], image:"peplum" },
     { id:"tunic", name:"Tunic", category:"tops", description:"Extended length top falling below the hip", difficulty:"Beginner", fabrics:["cotton_woven","linen","jersey_knit","lightweight_sheer"], image:"tunic" },
+    { id:"tie-front", name:"Tie-Front Top", category:"tops", description:"Cropped or waist-length top with front tie closure", difficulty:"Intermediate", fabrics:["cotton_woven","linen","lightweight_sheer","jersey_knit"], image:"tiefront" },
+    { id:"peasant-top", name:"Peasant Top", category:"tops", description:"Off-shoulder or elastic neckline with billowy sleeves", difficulty:"Beginner", fabrics:["cotton_woven","lightweight_sheer","linen"], image:"peasanttop" },
     { id:"vest", name:"Vest", category:"tops", description:"Sleeveless layering piece, lined or unlined", difficulty:"Beginner", fabrics:["quilted","polar_fleece","denim","wool_coating","cotton_woven"], image:"vest" },
     { id:"jacket", name:"Jacket", category:"tops", description:"Structured outerwear with collar and closures", difficulty:"Advanced", fabrics:["denim","wool_coating","quilted","corduroy","polar_fleece"], image:"jacket" },
     { id:"romper-top", name:"Onesie / Bodysuit", category:"tops", description:"Snap-crotch bodysuit for infants", difficulty:"Beginner", fabrics:["jersey_knit","stretch_knit"], ageLimit:["infant","toddler"], image:"onesie" },
@@ -288,28 +290,50 @@ const PATTERN_CATALOG = {
     { id:"leggings", name:"Leggings", category:"bottoms", description:"Fitted stretch pants with elastic waist", difficulty:"Beginner", fabrics:["stretch_knit","jersey_knit"], image:"leggings" },
     { id:"jeans", name:"Jeans / Pants with Fly", category:"bottoms", description:"Structured pants with zipper fly and pockets", difficulty:"Advanced", fabrics:["denim","corduroy","cotton_woven"], image:"jeans" },
     { id:"shorts", name:"Shorts", category:"bottoms", description:"Above-knee length with elastic or flat waist", difficulty:"Beginner", fabrics:["cotton_woven","jersey_knit","denim","linen","french_terry"], image:"shorts" },
-    { id:"skirt-gathered", name:"Gathered Skirt", category:"bottoms", description:"Simple gathered skirt with elastic waist", difficulty:"Beginner", fabrics:["cotton_woven","lightweight_sheer","linen","satin_silky","corduroy"], image:"gatheredskirt" },
-    { id:"skirt-aline", name:"A-Line Skirt", category:"bottoms", description:"Fitted waist flaring gently to hem", difficulty:"Intermediate", fabrics:["cotton_woven","denim","corduroy","linen","wool_coating"], image:"alineskirt" },
     { id:"overalls", name:"Overalls / Dungarees", category:"bottoms", description:"Bib-front with adjustable shoulder straps", difficulty:"Intermediate", fabrics:["denim","corduroy","cotton_woven"], image:"overalls" },
     { id:"bloomers", name:"Bloomers / Diaper Cover", category:"bottoms", description:"Gathered leg openings with elastic waist", difficulty:"Beginner", fabrics:["cotton_woven","jersey_knit","lightweight_sheer"], ageLimit:["infant","toddler"], image:"bloomers" },
-    { id:"dress", name:"Dress", category:"bottoms", description:"Full-length garment combining bodice and skirt", difficulty:"Intermediate", fabrics:["cotton_woven","linen","lightweight_sheer","satin_silky","jersey_knit"], image:"dress" },
+  ],
+  dresses: [
+    { id:"dress-aline", name:"A-Line Dress", category:"dresses", description:"Fitted bodice with gently flared skirt, versatile and flattering", difficulty:"Intermediate", fabrics:["cotton_woven","linen","lightweight_sheer","satin_silky","jersey_knit"], image:"dress" },
+    { id:"dress-shift", name:"Shift Dress", category:"dresses", description:"Straight, unfitted silhouette with minimal darts — simple and chic", difficulty:"Beginner", fabrics:["cotton_woven","linen","jersey_knit","lightweight_sheer"], image:"dress" },
+    { id:"dress-wrap", name:"Wrap Dress", category:"dresses", description:"Crossover bodice with tie closure at the waist", difficulty:"Intermediate", fabrics:["jersey_knit","cotton_woven","lightweight_sheer","satin_silky"], image:"dress" },
+    { id:"dress-empire", name:"Empire Waist Dress", category:"dresses", description:"High waistline just below the bust with flowing skirt", difficulty:"Intermediate", fabrics:["cotton_woven","lightweight_sheer","satin_silky","linen"], image:"dress" },
+    { id:"dress-shirt", name:"Shirt Dress", category:"dresses", description:"Button-front dress with collar and optional belt", difficulty:"Intermediate", fabrics:["cotton_woven","linen","denim","lightweight_sheer"], image:"dress" },
+    { id:"dress-tiered", name:"Tiered Dress", category:"dresses", description:"Multiple gathered tiers for volume and movement", difficulty:"Intermediate", fabrics:["cotton_woven","lightweight_sheer","linen","jersey_knit"], image:"dress" },
+    { id:"dress-fit-flare", name:"Fit & Flare Dress", category:"dresses", description:"Fitted bodice with dramatic flared circle or half-circle skirt", difficulty:"Advanced", fabrics:["cotton_woven","satin_silky","jersey_knit"], image:"dress" },
+    { id:"dress-maxi", name:"Maxi Dress", category:"dresses", description:"Full-length dress with relaxed or fitted bodice", difficulty:"Beginner", fabrics:["jersey_knit","cotton_woven","lightweight_sheer","linen"], image:"dress" },
+    { id:"dress-sundress", name:"Sundress", category:"dresses", description:"Sleeveless summer dress with straps or strapless bodice", difficulty:"Beginner", fabrics:["cotton_woven","linen","lightweight_sheer"], image:"dress" },
+    { id:"romper", name:"Romper / Jumpsuit", category:"dresses", description:"One-piece garment with bodice and shorts or pants", difficulty:"Intermediate", fabrics:["cotton_woven","jersey_knit","linen","denim"], image:"onesie" },
+  ],
+  skirts: [
+    { id:"skirt-gathered", name:"Gathered Skirt", category:"skirts", description:"Simple gathered skirt with elastic waist — easiest skirt to sew", difficulty:"Beginner", fabrics:["cotton_woven","lightweight_sheer","linen","satin_silky","corduroy"], image:"gatheredskirt" },
+    { id:"skirt-aline", name:"A-Line Skirt", category:"skirts", description:"Fitted waist flaring gently to hem for a classic silhouette", difficulty:"Intermediate", fabrics:["cotton_woven","denim","corduroy","linen","wool_coating"], image:"alineskirt" },
+    { id:"skirt-circle", name:"Circle Skirt", category:"skirts", description:"Full circle of fabric for maximum twirl and drape", difficulty:"Intermediate", fabrics:["cotton_woven","lightweight_sheer","satin_silky","jersey_knit"], image:"circleskirt" },
+    { id:"skirt-wrap", name:"Wrap Skirt", category:"skirts", description:"Overlapping front panel secured with ties or buttons", difficulty:"Beginner", fabrics:["cotton_woven","linen","denim","lightweight_sheer"], image:"wrapskirt" },
+    { id:"skirt-pencil", name:"Pencil Skirt", category:"skirts", description:"Fitted straight skirt tapering slightly at the knee", difficulty:"Intermediate", fabrics:["cotton_woven","denim","wool_coating","stretch_knit"], image:"alineskirt" },
+    { id:"skirt-tiered", name:"Tiered / Prairie Skirt", category:"skirts", description:"Multiple gathered tiers creating a boho silhouette", difficulty:"Beginner", fabrics:["cotton_woven","lightweight_sheer","linen"], image:"gatheredskirt" },
+    { id:"skirt-maxi", name:"Maxi Skirt", category:"skirts", description:"Ankle-length skirt in gathered, A-line, or straight cut", difficulty:"Beginner", fabrics:["cotton_woven","jersey_knit","linen","lightweight_sheer"], image:"gatheredskirt" },
+    { id:"skirt-pleated", name:"Pleated Skirt", category:"skirts", description:"Uniform knife or box pleats for structured volume", difficulty:"Advanced", fabrics:["cotton_woven","wool_coating","satin_silky"], image:"alineskirt" },
   ]
 };
 
 // ─── BUILDER OPTIONS ───────────────────
 
 const BUILDER_OPTIONS = {
-  garmentType: ["Top","Bottom"],
-  bodiceStyle: ["Fitted","Relaxed","Oversized","Cropped","Empire Waist","Peplum"],
-  neckline: ["Crew Neck","V-Neck","Scoop Neck","Square Neck","Boat Neck","Peter Pan Collar","Mandarin Collar","Shirt Collar","Hood"],
-  sleeveStyle: ["Sleeveless","Cap Sleeve","Short Sleeve","3/4 Sleeve","Long Sleeve","Bell Sleeve","Puff Sleeve","Raglan Sleeve","Bishop Sleeve"],
-  closure: ["None (Pull-on)","Button Front","Button Back","Zipper Back","Zipper Side","Zipper Front","Snap Buttons","Ties/Bow","Velcro","Hook & Eye"],
-  bottomStyle: ["Straight Leg","Tapered/Jogger","Wide Leg","Flared","A-Line Skirt","Gathered Skirt","Circle Skirt","Shorts","Capri","Overalls"],
-  waistband: ["Elastic Enclosed","Elastic Fold-Over","Flat Waistband","Yoga/Fold-Down","Drawstring","Ribbed Band"],
-  hemFinish: ["Standard Hem","Rolled Hem","Band/Cuff","Ruffle","Raw Edge","Lettuce Edge","Bias Bound"],
-  embellishments: ["None","Pockets (Patch)","Pockets (Welt)","Pockets (Side Seam)","Ruffle Trim","Lace Trim","Ribbon/Bow","Appliqué","Piping","Pintucks","Pleats","Gathers","Contrast Panels","Hood","Kangaroo Pocket"],
+  garmentType: ["Top","Dress","Bottom","Skirt"],
+  bodiceStyle: ["Fitted","Relaxed","Oversized","Cropped","Empire Waist","Peplum","Wrap","Tie-Front"],
+  neckline: ["Crew Neck","V-Neck","Scoop Neck","Square Neck","Boat Neck","Sweetheart","Off-Shoulder","Peter Pan Collar","Mandarin Collar","Shirt Collar","Hood"],
+  sleeveStyle: ["Sleeveless","Cap Sleeve","Short Sleeve","3/4 Sleeve","Long Sleeve","Bell Sleeve","Puff Sleeve","Raglan Sleeve","Bishop Sleeve","Flutter Sleeve","Lantern Sleeve"],
+  closure: ["None (Pull-on)","Button Front","Button Back","Zipper Back","Zipper Side","Zipper Front","Snap Buttons","Ties/Bow","Wrap Tie","Velcro","Hook & Eye","Drawstring Neck"],
+  bottomStyle: ["Straight Leg","Tapered/Jogger","Wide Leg","Flared","Shorts","Capri","Overalls"],
+  skirtStyle: ["A-Line","Gathered","Circle","Half-Circle","Wrap","Pencil/Straight","Tiered/Prairie","Pleated","High-Low"],
+  waistband: ["Elastic Enclosed","Elastic Fold-Over","Flat Waistband","Yoga/Fold-Down","Drawstring","Ribbed Band","Faced Waist"],
+  hemFinish: ["Standard Hem","Rolled Hem","Band/Cuff","Ruffle","Raw Edge","Lettuce Edge","Bias Bound","Scalloped"],
+  embellishments: ["None","Pockets (Patch)","Pockets (Welt)","Pockets (Side Seam)","Ruffle Trim","Lace Trim","Ribbon/Bow","Appliqué","Piping","Pintucks","Pleats","Gathers","Contrast Panels","Hood","Kangaroo Pocket","Peter Pan Collar","Tie Belt","Sash","Buttons (Decorative)"],
   length: {
-    top: ["Crop (Above Waist)","Waist Length","Hip Length","Tunic (Mid-Thigh)","Dress Length (Knee)","Maxi (Ankle)"],
-    bottom: ["Short (Mid-Thigh)","Bermuda (Above Knee)","Capri (Mid-Calf)","Ankle Length","Full Length","Maxi"]
+    top: ["Crop (Above Waist)","Waist Length","Hip Length","Tunic (Mid-Thigh)"],
+    dress: ["Mini (Mid-Thigh)","Above Knee","Knee Length","Midi (Mid-Calf)","Maxi (Ankle)","Floor Length"],
+    bottom: ["Short (Mid-Thigh)","Bermuda (Above Knee)","Capri (Mid-Calf)","Ankle Length","Full Length"],
+    skirt: ["Mini (Mid-Thigh)","Above Knee","Knee Length","Midi (Mid-Calf)","Maxi (Ankle)"]
   }
 };
