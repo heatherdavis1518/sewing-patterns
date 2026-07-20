@@ -803,18 +803,137 @@ function toFrac(n) {
   return whole > 0 ? `${whole}-${closest.str}` : closest.str;
 }
 
+// ─── HOME PAGE SIZE GRID ───────────────
+
+function initHomeSizeGrid() {
+  const grid = document.getElementById('homeSizeGrid');
+  if (!grid) return;
+
+  const ranges = [
+    { key:'infant',  label:'Infant',  sizes:'Preemie – 24M', bg:'var(--orange-light)', genders:'Boys / Girls' },
+    { key:'toddler', label:'Toddler', sizes:'2T – 5T',       bg:'var(--sage)',         genders:'Boys / Girls' },
+    { key:'kids',    label:'Kids',    sizes:'4 – 6X / 4 – 7', bg:'var(--gold-light)',   genders:'Boys / Girls' },
+    { key:'youth',   label:'Youth',   sizes:'7 – 20',         bg:'var(--orange-light)', genders:'Young Men / Ladies' },
+    { key:'women',   label:'Women',   sizes:'XS – 3XL',       bg:'var(--sage)',         genders:'Women' },
+    { key:'men',     label:'Men',     sizes:'XS – 3XL',       bg:'var(--gold-light)',   genders:'Men' },
+  ];
+
+  grid.innerHTML = ranges.map(r => `
+    <div class="size-card" style="cursor:pointer" onclick="openSizeRange('${r.key}')">
+      <div class="size-card-icon" style="background:${r.bg}; font-family:var(--font-display); font-size:1rem; color:var(--walnut)">${r.label.charAt(0)}</div>
+      <h4>${r.label}</h4>
+      <p style="font-size:0.8rem; margin:0 0 4px">${r.sizes}</p>
+      <p style="font-size:0.72rem; margin:0; color:var(--burnt-orange); font-weight:600">${r.genders}</p>
+    </div>
+  `).join('');
+}
+
+// ─── SIZE RANGE LANDING PAGES ──────────
+
+function openSizeRange(rangeKey) {
+  const config = SIZE_RANGE_CONFIG[rangeKey];
+  if (!config) return;
+
+  state.currentSizeRange = rangeKey;
+  state.currentSizeRangeGender = null;
+
+  document.getElementById('sizeRangeTitle').textContent = config.title;
+  document.getElementById('sizeRangeSubtitle').textContent = config.subtitle;
+
+  // Build gender buttons
+  const genderContainer = document.getElementById('sizeRangeGenderSelect');
+  const stroke = '#5C3A1E';
+  const fill = '#E8D5C4';
+
+  genderContainer.innerHTML = config.genders.map(g => `
+    <button class="option-btn" onclick="selectSizeRangeGender('${g.key}', this)">
+      ${g.label}
+    </button>
+  `).join('');
+
+  document.getElementById('sizeRangeResults').style.display = 'none';
+  navigateTo('sizerange');
+}
+
+function selectSizeRangeGender(genderKey, btn) {
+  state.currentSizeRangeGender = genderKey;
+
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const patterns = TOP_PATTERNS[genderKey];
+  if (!patterns) return;
+
+  // Get unique categories
+  const cats = [...new Set(patterns.map(p => p.cat))];
+  const catLabels = {
+    tops:'Tops', bottoms:'Bottoms', dresses:'Dresses', skirts:'Skirts',
+    outerwear:'Outerwear', sleepwear:'Sleepwear', accessories:'Accessories'
+  };
+
+  // Build tabs
+  const tabContainer = document.getElementById('sizeRangeTabs');
+  tabContainer.innerHTML = `<button class="tab-btn active" onclick="filterSizeRangeTab('all', this)">All (${patterns.length})</button>` +
+    cats.map(c => {
+      const count = patterns.filter(p => p.cat === c).length;
+      return `<button class="tab-btn" onclick="filterSizeRangeTab('${c}', this)">${catLabels[c] || c} (${count})</button>`;
+    }).join('');
+
+  state.currentSizeRangeTab = 'all';
+  renderSizeRangeGrid();
+  document.getElementById('sizeRangeResults').style.display = 'block';
+
+  setTimeout(() => {
+    document.getElementById('sizeRangeResults').scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 100);
+}
+
+function filterSizeRangeTab(cat, btn) {
+  state.currentSizeRangeTab = cat;
+  document.querySelectorAll('#sizeRangeTabs .tab-btn').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSizeRangeGrid();
+}
+
+function renderSizeRangeGrid() {
+  const container = document.getElementById('sizeRangeGrid');
+  let patterns = TOP_PATTERNS[state.currentSizeRangeGender] || [];
+
+  if (state.currentSizeRangeTab !== 'all') {
+    patterns = patterns.filter(p => p.cat === state.currentSizeRangeTab);
+  }
+
+  container.innerHTML = patterns.map((p, i) => {
+    const svgIcon = GarmentSVG.catalogIcon(p.image);
+    const diffClass = p.difficulty.toLowerCase();
+    return `
+      <div class="pattern-card">
+        <div class="pattern-card-img" style="background:linear-gradient(135deg, var(--warm-cream), var(--linen))">
+          ${svgIcon}
+          <span class="difficulty-badge ${diffClass}">${p.difficulty}</span>
+        </div>
+        <div class="pattern-card-body">
+          <h4>${p.name}</h4>
+          <p>${p.desc}</p>
+          <div class="fabric-tags">
+            <span class="fabric-tag">${p.cat}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 // ─── INIT ──────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   initGenderSelect();
   initBuilderGarmentTypes();
+  initHomeSizeGrid();
 
-  // Close print modal on escape
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePrintModal();
   });
 
-  // Close print modal on overlay click
   document.getElementById('printOverlay').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closePrintModal();
   });
