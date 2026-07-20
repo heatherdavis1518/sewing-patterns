@@ -810,24 +810,42 @@ function initHomeSizeGrid() {
   if (!grid) return;
 
   const ranges = [
-    { key:'infant',  label:'Infant',  sizes:'Preemie – 24M', bg:'var(--orange-light)', genders:'Boys / Girls' },
-    { key:'toddler', label:'Toddler', sizes:'2T – 5T',       bg:'var(--sage)',         genders:'Boys / Girls' },
-    { key:'kids',    label:'Kids',    sizes:'4 – 6X / 4 – 7', bg:'var(--gold-light)',   genders:'Boys / Girls' },
-    { key:'youth',   label:'Youth',   sizes:'7 – 20',         bg:'var(--orange-light)', genders:'Young Men / Ladies' },
-    { key:'women',   label:'Women',   sizes:'XS – 3XL',       bg:'var(--sage)',         genders:'Women' },
-    { key:'men',     label:'Men',     sizes:'XS – 3XL',       bg:'var(--gold-light)',   genders:'Men' },
+    { key:'infant',  label:'Infant',  sizes:'Preemie – 24M', bg:'var(--orange-light)', genders:[{key:'infant_girls',label:'Girls'},{key:'infant_boys',label:'Boys'}] },
+    { key:'toddler', label:'Toddler', sizes:'2T – 5T',       bg:'var(--sage)',         genders:[{key:'toddler_girls',label:'Girls'},{key:'toddler_boys',label:'Boys'}] },
+    { key:'kids',    label:'Kids',    sizes:'4 – 6X / 4 – 7', bg:'var(--gold-light)',  genders:[{key:'girls',label:'Girls'},{key:'boys',label:'Boys'}] },
+    { key:'youth',   label:'Youth',   sizes:'7 – 20',         bg:'var(--orange-light)', genders:[{key:'young_ladies',label:'Young Ladies'},{key:'young_men',label:'Young Men'}] },
+    { key:'women',   label:'Women',   sizes:'XS – 3XL',       bg:'var(--sage)',         genders:[{key:'women',label:'Women'}] },
+    { key:'men',     label:'Men',     sizes:'XS – 3XL',       bg:'var(--gold-light)',   genders:[{key:'men',label:'Men'}] },
   ];
 
-  grid.innerHTML = ranges.map(r => `
-    <div class="size-card" style="cursor:pointer" onclick="openSizeRange('${r.key}')">
-      <div class="size-card-icon" style="background:${r.bg}; font-family:var(--font-display); font-size:0.82rem; color:var(--walnut)">${r.sizes}</div>
-      <h4>${r.label}</h4>
-      <p style="font-size:0.75rem; margin:0; color:var(--burnt-orange); font-weight:600">${r.genders}</p>
-    </div>
-  `).join('');
+  grid.innerHTML = ranges.map(r => {
+    const links = r.genders.map(g =>
+      `<a href="#" onclick="openSizeRangeDirect('${r.key}','${g.key}'); return false;" style="color:var(--burnt-orange); font-weight:700; font-size:0.82rem; text-decoration:underline; text-underline-offset:2px">${g.label}</a>`
+    ).join('<span style="color:var(--warm-gray); margin:0 6px">|</span>');
+
+    return `
+      <div class="size-card">
+        <div class="size-card-icon" style="background:${r.bg}; font-family:var(--font-display); font-size:0.82rem; color:var(--walnut)">${r.sizes}</div>
+        <h4>${r.label}</h4>
+        <div style="margin-top:6px">${links}</div>
+      </div>`;
+  }).join('');
 }
 
 // ─── SIZE RANGE LANDING PAGES ──────────
+
+function openSizeRangeDirect(rangeKey, genderKey) {
+  openSizeRange(rangeKey);
+  // Auto-select the gender
+  setTimeout(() => {
+    const btns = document.querySelectorAll('#sizeRangeGenderSelect .option-btn');
+    btns.forEach(btn => {
+      if (btn.onclick && btn.outerHTML.includes(genderKey)) {
+        selectSizeRangeGender(genderKey, btn);
+      }
+    });
+  }, 50);
+}
 
 function openSizeRange(rangeKey) {
   const config = SIZE_RANGE_CONFIG[rangeKey];
