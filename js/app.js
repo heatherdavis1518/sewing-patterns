@@ -85,13 +85,21 @@ function getGroupsForGender(gender) {
 
 function initGenderSelect() {
   const container = document.getElementById('genderSelect');
+  const stroke = '#5C3A1E';
+  const fill = '#E8D5C4';
   container.innerHTML = `
     <button class="option-btn" onclick="selectGender('female', this)">
-      <div class="opt-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="10" fill="#E07B6A" stroke="#2C2C2C" stroke-width="1.5"/><path d="M24 26 L24 42 M18 34 L30 34" stroke="#2C2C2C" stroke-width="2"/></svg></div>
+      <div class="opt-icon"><svg viewBox="0 0 48 56" fill="none">
+        <path d="M18 14 Q24 18 30 14 L32 16 L36 20 L32 23 L30 20 L29 34 Q29 36 32 36 L38 52 L10 52 L16 36 Q19 36 19 34 L18 20 L16 23 L12 20 L14 16 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M18 14 Q24 18 30 14" fill="none" stroke="${stroke}" stroke-width="1"/>
+      </svg></div>
       Girls / Women
     </button>
     <button class="option-btn" onclick="selectGender('male', this)">
-      <div class="opt-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="20" cy="22" r="10" fill="#3B8C8C" stroke="#2C2C2C" stroke-width="1.5"/><path d="M28 14 L38 4 M38 4 L28 4 M38 4 L38 14" stroke="#2C2C2C" stroke-width="2"/></svg></div>
+      <div class="opt-icon"><svg viewBox="0 0 48 56" fill="none">
+        <path d="M17 16 Q24 20 31 16 L33 18 L38 22 L34 26 L31 22 L31 48 L17 48 L17 22 L14 26 L10 22 L15 18 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M17 16 Q24 20 31 16" fill="none" stroke="${stroke}" stroke-width="1"/>
+      </svg></div>
       Boys / Men
     </button>`;
 }
