@@ -8,27 +8,27 @@
 :root {
   --sage:          #A8BFA0;
   --sage-light:    #C5D6BC;
-  --sage-pale:     #DDE8D6;
+  --sage-pale:     #E8EFE4;
   --sage-muted:    #B5C9AC;
   --sage-deep:     #7A9E6E;
   --sage-dark:     #5C7A50;
 
-  --cream:         #FDF9F3;
-  --cream-warm:    #F7F1E8;
-  --linen:         #F0E8DA;
-  --ivory:         #FFFCF7;
-  --blush:         #F2E0D6;
-  --blush-light:   #F9EDE6;
+  --cream:         #FAFAF7;
+  --cream-warm:    #F5F5F0;
+  --linen:         #EEEDE8;
+  --ivory:         #FFFFFF;
+  --blush:         #F0EAE4;
+  --blush-light:   #F7F4F0;
 
   --gold:          #C5A46D;
   --gold-light:    #E2CFA3;
-  --gold-pale:     #F0E4CA;
+  --gold-pale:     #F2EDDF;
   --rose-gold:     #D4A68C;
 
   --charcoal:      #3D3D3D;
   --warm-brown:    #6B5E50;
   --soft-gray:     #9B9385;
-  --light-border:  #E8E0D4;
+  --light-border:  #E6E4E0;
   --glow:          rgba(197, 164, 109, 0.08);
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
