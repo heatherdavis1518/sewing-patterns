@@ -85,8 +85,8 @@ function getGroupsForGender(gender) {
 
 function initGenderSelect() {
   const container = document.getElementById('genderSelect');
-  const stroke = '#5C3A1E';
-  const fill = '#E8D5C4';
+  const stroke = '#5C7A50';
+  const fill = '#DDE8D6';
   container.innerHTML = `
     <button class="option-btn" onclick="selectGender('female', this)">
       <div class="opt-icon"><svg viewBox="0 0 48 56" fill="none">
@@ -859,8 +859,8 @@ function openSizeRange(rangeKey) {
 
   // Build gender buttons
   const genderContainer = document.getElementById('sizeRangeGenderSelect');
-  const stroke = '#5C3A1E';
-  const fill = '#E8D5C4';
+  const stroke = '#5C7A50';
+  const fill = '#DDE8D6';
 
   genderContainer.innerHTML = config.genders.map(g => `
     <button class="option-btn" onclick="selectSizeRangeGender('${g.key}', this)">

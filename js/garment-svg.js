@@ -9,11 +9,11 @@ const GarmentSVG = {
     const map = {
       cotton_woven: '#C49A6C', jersey_knit: '#8FA06A', stretch_knit: '#3A3028',
       rib_knit: '#5A6B3C', french_terry: '#A0724A', polar_fleece: '#C9943E',
-      denim: '#5C3A1E', corduroy: '#B8912E', lightweight_sheer: '#E8D5A9',
+      denim: '#5C7A50', corduroy: '#B8912E', lightweight_sheer: '#E8D5A9',
       linen: '#E0C47A', satin_silky: '#C2552A', minky_plush: '#D4A843',
       quilted: '#B85C3A', wool_coating: '#6B4226'
     };
-    return map[fabric] || '#C2552A';
+    return map[fabric] || '#A8BFA0';
   },
 
   // ─── CATALOG CARD ICONS ────────────
@@ -21,9 +21,9 @@ const GarmentSVG = {
 
   catalogIcon(type, bgColor) {
     const bg = bgColor || 'none';
-    const stroke = '#5C3A1E';
-    const fill = '#E8D5C4';
-    const accent = '#C2552A';
+    const stroke = '#5C7A50';
+    const fill = '#DDE8D6';
+    const accent = '#C5A46D';
 
     const icons = {
 
@@ -247,7 +247,7 @@ const GarmentSVG = {
   },
 
   _buildTop(col, neck, bodice, sleeve, length, closure, isDress) {
-    const stroke = '#5C3A1E';
+    const stroke = '#5C7A50';
     const w = 180, h = 300;
     let bodyEnd = isDress ? 265 : (length === 'Crop (Above Waist)' ? 145 : length === 'Waist Length' ? 170 : length === 'Hip Length' ? 200 : length === 'Tunic (Mid-Thigh)' ? 230 : length === 'Mini (Mid-Thigh)' ? 200 : length === 'Above Knee' ? 220 : length === 'Knee Length' ? 240 : length === 'Midi (Mid-Calf)' ? 260 : length === 'Maxi (Ankle)' ? 280 : length === 'Floor Length' ? 290 : 200);
 
@@ -355,7 +355,7 @@ const GarmentSVG = {
   },
 
   _buildBottom(col, style, length, closure) {
-    const stroke = '#5C3A1E';
+    const stroke = '#5C7A50';
     const w = 180, h = 300;
     let legEnd = length === 'Short (Mid-Thigh)' ? 150 : length === 'Bermuda (Above Knee)' ? 180 : length === 'Capri (Mid-Calf)' ? 220 : length === 'Ankle Length' ? 260 : 275;
 
@@ -383,7 +383,7 @@ const GarmentSVG = {
   },
 
   _buildSkirt(col, style, length) {
-    const stroke = '#5C3A1E';
+    const stroke = '#5C7A50';
     const w = 180, h = 300;
     let skEnd = length === 'Mini (Mid-Thigh)' ? 150 : length === 'Above Knee' ? 180 : length === 'Knee Length' ? 210 : length === 'Midi (Mid-Calf)' ? 245 : length === 'Maxi (Ankle)' ? 275 : 210;
 
